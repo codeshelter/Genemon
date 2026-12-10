@@ -1,0 +1,961 @@
+{
+ "uid": "home-sensors",
+ "title": "Server sensors & layout",
+ "tags": [
+  "homelab",
+  "proxmox",
+  "hardware"
+ ],
+ "timezone": "browser",
+ "editable": true,
+ "graphTooltip": 1,
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "10s",
+ "time": {
+  "from": "now-3h",
+  "to": "now"
+ },
+ "timepicker": {
+  "refresh_intervals": [
+   "5s",
+   "10s",
+   "30s",
+   "1m",
+   "5m"
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Live sensors \u00b7 HPE ProLiant ML150 Gen9",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "type": "grafana-clock-panel",
+   "title": "",
+   "transparent": true,
+   "options": {
+    "mode": "time",
+    "clockType": "24 hour",
+    "timezone": "Asia/Jakarta",
+    "fontMono": false,
+    "timeSettings": {
+     "fontSize": "38px",
+     "fontWeight": "bold"
+    },
+    "dateSettings": {
+     "showDate": true,
+     "dateFormat": "dddd, D MMM YYYY",
+     "fontSize": "15px",
+     "fontWeight": "normal"
+    },
+    "timezoneSettings": {
+     "showTimezone": true,
+     "zoneFormat": "name",
+     "fontSize": "11px",
+     "fontWeight": "normal"
+    }
+   },
+   "id": 2,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Inlet air",
+   "description": "Air entering the front. Keep it under 27 \u00b0C (ASHRAE recommended range).",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "node_ipmi_temperature_celsius{job=\"node\",sensor=~\".*Inlet Ambient\"}",
+     "legendFormat": "",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "celsius",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#22c55e",
+        "value": null
+       },
+       {
+        "color": "#eab308",
+        "value": 27
+       },
+       {
+        "color": "#f97316",
+        "value": 32
+       },
+       {
+        "color": "#ef4444",
+        "value": 35
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "wideLayout": true
+   },
+   "id": 3,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "CPU + RAM power",
+   "description": "Both CPU packages plus RAM, measured by the CPUs (Intel RAPL). The rest of the server (disks, fans, board, PSU losses) is not included.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(rate(node_hwx_rapl_joules_total{job=\"node\"}[1m]))",
+     "legendFormat": "",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "watt",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#8b5cf6",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "wideLayout": true
+   },
+   "id": 4,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Hottest board sensor",
+   "description": "",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "max(node_ipmi_temperature_celsius{job=\"node\"})",
+     "legendFormat": "",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "celsius",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#22c55e",
+        "value": null
+       },
+       {
+        "color": "#eab308",
+        "value": 50
+       },
+       {
+        "color": "#f97316",
+        "value": 65
+       },
+       {
+        "color": "#ef4444",
+        "value": 80
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "wideLayout": true
+   },
+   "id": 5,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Fans running",
+   "description": "3 fan bays. Fan 2 is not fitted, so 2 of 3 is the normal reading on this server for now.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "count(node_ipmi_percent{job=\"node\",sensor=~\"Fan [0-9]+\"} > 0)",
+     "legendFormat": "",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#ef4444",
+        "value": null
+       },
+       {
+        "color": "#eab308",
+        "value": 2
+       },
+       {
+        "color": "#22c55e",
+        "value": 3
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "wideLayout": true
+   },
+   "id": 6,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   }
+  },
+  {
+   "type": "stat",
+   "title": "RAM fitted",
+   "description": "From the DIMM inventory (hwx-collector, refreshed every 10 minutes).",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(node_hwx_dimm_size_gigabytes{job=\"node\"})",
+     "legendFormat": "",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "decgbytes",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#3b82f6",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "wideLayout": true
+   },
+   "id": 7,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   }
+  },
+  {
+   "type": "gapit-htmlgraphics-panel",
+   "title": "Server layout (live)",
+   "description": "Side view as in HPE's ML150 Gen9 chassis drawing: rear I/O left, drive cage (front) right, air flows right to left. Colours follow temperature: green, yellow, orange, red (red parts pulse). Fans spin at their real duty cycle. Hover a DIMM for its details. Assumed, not confirmed by HPE documentation: DIMM numbering direction and the position of fan 3. Edit the drawing in monitoring/dashboards/build_sensors.py.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "node_ipmi_temperature_celsius{job=\"node\"}",
+     "legendFormat": "t:{{sensor}}",
+     "instant": true,
+     "range": false,
+     "refId": "A"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "node_ipmi_percent{job=\"node\",sensor=~\"Fan [0-9]+\"}",
+     "legendFormat": "fan:{{sensor}}",
+     "instant": true,
+     "range": false,
+     "refId": "B"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "node_ipmi_status{job=\"node\"}",
+     "legendFormat": "st:{{sensor}}",
+     "instant": true,
+     "range": false,
+     "refId": "C"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "smartmon_temperature_celsius_raw_value{job=\"node\"}",
+     "legendFormat": "disk:{{disk}}",
+     "instant": true,
+     "range": false,
+     "refId": "D"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "rate(node_hwx_rapl_joules_total{job=\"node\",domain=\"package\"}[1m])",
+     "legendFormat": "w:{{socket}}",
+     "instant": true,
+     "range": false,
+     "refId": "E"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "rate(node_hwx_rapl_joules_total{job=\"node\",domain=\"dram\"}[1m])",
+     "legendFormat": "wd:{{socket}}",
+     "instant": true,
+     "range": false,
+     "refId": "F"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "label_replace(max by (chip) (node_hwmon_temp_celsius{job=\"node\",chip=~\"platform_coretemp_.*\"}), \"s\", \"$1\", \"chip\", \"platform_coretemp_(.*)\")",
+     "legendFormat": "core:{{s}}",
+     "instant": true,
+     "range": false,
+     "refId": "G"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "max(node_hwmon_temp_celsius{job=\"node\",chip=~\".*_0000:02:00_[0-9]\"})",
+     "legendFormat": "nic",
+     "instant": true,
+     "range": false,
+     "refId": "H"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "node_hwx_dimm_size_gigabytes{job=\"node\"}",
+     "legendFormat": "dimm:{{locator}}",
+     "instant": true,
+     "range": false,
+     "refId": "I"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "node_hwx_pcie_slot_used{job=\"node\"}",
+     "legendFormat": "pcie:{{slot}}",
+     "instant": true,
+     "range": false,
+     "refId": "J"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "node_hwx_cpu_info{job=\"node\"}",
+     "legendFormat": "cpu:{{socket}}",
+     "instant": true,
+     "range": false,
+     "refId": "K"
+    }
+   ],
+   "options": {
+    "add100Percentage": true,
+    "centerAlignContent": true,
+    "overflow": "hidden",
+    "useGrafanaScrollbar": true,
+    "SVGBaseFix": true,
+    "rootCSS": "",
+    "css": "\nsvg { font-family: Inter, \"Segoe UI\", Roboto, Helvetica, sans-serif;\n  --board:#0d1729; --edge:#1e2b44; --panel:#101b30; --ink:#e2e8f0; --muted:#8a9ab3; --dim:#3a4a63; --air:#3b82f6; }\nsvg.light { --board:#eef3f9; --edge:#cfd9e6; --panel:#ffffff; --ink:#0f172a; --muted:#52627a; --dim:#b8c4d4; --air:#60a5fa; }\n.board { fill: var(--board); stroke: var(--edge); stroke-width: 2; }\n.mobo { fill: #0c2622; stroke: #1d4a40; stroke-width: 1.5; }\nsvg.light .mobo { fill: #e4f2ed; stroke: #b5d6cb; }\n.cage { fill: none; stroke: var(--dim); stroke-width: 1.5; stroke-dasharray: 7 5; }\n.dimmno { fill: var(--muted); font-size: 9px; font-weight: 700; }\n.ink.sm2 { font-size: 10.5px; }\n.fan.absent .box { fill: none; stroke-dasharray: 6 4; }\n.dots { fill: var(--edge); }\n.comp { --c: #64748b; }\n.comp .box { fill: color-mix(in srgb, var(--c) 15%, var(--panel)); stroke: var(--c); stroke-width: 1.6;\n  transition: fill .8s, stroke .8s; }\n.val { fill: var(--c); font-weight: 700; font-size: 14px; }\n.big { font-size: 30px; } .mid { font-size: 19px; } .sm { font-size: 10px !important; }\n.lbl { fill: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .08em; }\n.title { fill: var(--ink); font-size: 14px; font-weight: 800; letter-spacing: .08em; }\n.ink { fill: var(--ink); font-size: 13px; }\n.sub { fill: var(--muted); font-size: 11px; }\n.dimmtxt { fill: var(--ink); font-size: 9px; font-weight: 700; }\n.dimm.empty .box, .slot.empty .box { fill: none; stroke: var(--dim); stroke-dasharray: 3 3; }\n.dimm.empty .dimmtxt, .slot.empty .ink, .slot.empty .val { fill: var(--dim); }\n.fan .ring { fill: color-mix(in srgb, var(--c) 10%, var(--panel)); stroke: var(--c); stroke-width: 2; }\n.fan .blades { fill: var(--c); opacity: .85; transform-box: fill-box; transform-origin: center;\n  animation: spin 1.5s linear infinite; }\n.fan.absent .blades { animation: none; opacity: .15; }\n.air { stroke: var(--air); stroke-width: 2; stroke-dasharray: 6 16; fill: none; opacity: .35;\n  animation: flow 1.4s linear infinite; }\n.crit .box { animation: pulse 1.1s ease-in-out infinite; filter: drop-shadow(0 0 6px var(--c)); }\n@keyframes spin { to { transform: rotate(360deg); } }\n@keyframes flow { to { stroke-dashoffset: -44; } }\n@keyframes pulse { 50% { fill: color-mix(in srgb, var(--c) 45%, var(--panel)); } }\n",
+    "html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1040 720\" width=\"100%\" height=\"100%\" preserveAspectRatio=\"xMidYMid meet\" class=\"dark\">\n<defs><pattern id=\"dots\" width=\"16\" height=\"16\" patternUnits=\"userSpaceOnUse\"><circle cx=\"2\" cy=\"2\" r=\"1\" class=\"dots\"/></pattern></defs>\n<rect class=\"board\" x=\"10\" y=\"10\" width=\"1020\" height=\"700\" rx=\"18\"/>\n<rect class=\"mobo\" x=\"28\" y=\"128\" width=\"610\" height=\"574\" rx=\"10\"/>\n<rect x=\"28\" y=\"128\" width=\"610\" height=\"574\" rx=\"10\" fill=\"url(#dots)\" opacity=\".5\"/>\n<rect class=\"cage\" x=\"784\" y=\"132\" width=\"238\" height=\"420\" rx=\"10\"/>\n<path class=\"air\" d=\"M1018 160 L22 160\"/>\n<path class=\"air\" d=\"M1018 250 L22 250\"/>\n<path class=\"air\" d=\"M1018 440 L22 440\"/>\n<path class=\"air\" d=\"M1018 520 L22 520\"/>\n<path class=\"air\" d=\"M1018 610 L22 610\"/>\n<path class=\"air\" d=\"M1018 690 L22 690\"/>\n<text class=\"lbl\" x=\"19\" y=\"415\" text-anchor=\"middle\" transform=\"rotate(-90 19 415)\">REAR \u00b7 I/O</text>\n<text id=\"front-t\" class=\"lbl\" x=\"1027\" y=\"415\" text-anchor=\"middle\" transform=\"rotate(90 1027 415)\">FRONT</text>\n<g id=\"psu\" class=\"comp\"><rect class=\"box\" x=\"30\" y=\"24\" width=\"270\" height=\"92\" rx=\"10\"/><text class=\"lbl\" x=\"46\" y=\"46\" text-anchor=\"start\">POWER SUPPLY</text><text id=\"psu-w\" class=\"val big\" x=\"46\" y=\"84\" text-anchor=\"start\">\u2014</text><text id=\"psu-st\" class=\"sub\" x=\"46\" y=\"106\" text-anchor=\"start\"></text></g>\n<g id=\"mem\" class=\"comp\"><rect class=\"box\" x=\"310\" y=\"24\" width=\"225\" height=\"92\" rx=\"10\"/><text class=\"lbl\" x=\"326\" y=\"46\" text-anchor=\"start\">MEMORY</text><text id=\"mem-gb\" class=\"val big\" x=\"326\" y=\"84\" text-anchor=\"start\">\u2014</text><text id=\"mem-sub\" class=\"sub\" x=\"326\" y=\"106\" text-anchor=\"start\"></text></g>\n<g id=\"pwr\" class=\"comp\"><rect class=\"box\" x=\"545\" y=\"24\" width=\"230\" height=\"92\" rx=\"10\"/><text class=\"lbl\" x=\"561\" y=\"46\" text-anchor=\"start\">CPU + RAM POWER</text><text id=\"pwr-tot\" class=\"val big\" x=\"561\" y=\"84\" text-anchor=\"start\">\u2014</text><text id=\"pwr-sub\" class=\"sub\" x=\"561\" y=\"106\" text-anchor=\"start\"></text></g>\n<g id=\"inlet\" class=\"comp\"><rect class=\"box\" x=\"785\" y=\"24\" width=\"237\" height=\"92\" rx=\"10\"/><text class=\"lbl\" x=\"801\" y=\"46\" text-anchor=\"start\">INLET AIR (FRONT)</text><text id=\"inlet-t\" class=\"val big\" x=\"801\" y=\"84\" text-anchor=\"start\">\u2014</text><text id=\"inlet-st\" class=\"sub\" x=\"801\" y=\"106\" text-anchor=\"start\"></text></g>\n<g id=\"lom\" class=\"comp\"><rect class=\"box\" x=\"34\" y=\"268\" width=\"100\" height=\"112\" rx=\"8\"/><text class=\"lbl\" x=\"46\" y=\"290\" text-anchor=\"start\">LOM</text><text class=\"sub\" x=\"46\" y=\"306\" text-anchor=\"start\">2 \u00d7 1 GbE</text><text id=\"lom-t\" class=\"val mid\" x=\"46\" y=\"338\" text-anchor=\"start\">\u2014</text><text id=\"nic-t\" class=\"sub\" x=\"46\" y=\"362\" text-anchor=\"start\"></text></g>\n<text class=\"sub sm\" x=\"52\" y=\"180\" text-anchor=\"start\">P2 DIMM 1\u20134</text>\n<text id=\"bank-2-a\" class=\"sub sm\" x=\"340\" y=\"180\" text-anchor=\"end\"></text>\n<g id=\"d-2-1\" class=\"comp dimm empty\"><rect class=\"box\" x=\"52\" y=\"186\" width=\"288\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"60\" y=\"194.5\" text-anchor=\"middle\">1</text><text id=\"d-2-1-l\" class=\"dimmtxt\" x=\"74\" y=\"194.5\" text-anchor=\"start\"></text></g>\n<g id=\"d-2-2\" class=\"comp dimm empty\"><rect class=\"box\" x=\"52\" y=\"199\" width=\"288\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"60\" y=\"207.5\" text-anchor=\"middle\">2</text><text id=\"d-2-2-l\" class=\"dimmtxt\" x=\"74\" y=\"207.5\" text-anchor=\"start\"></text></g>\n<g id=\"d-2-3\" class=\"comp dimm empty\"><rect class=\"box\" x=\"52\" y=\"212\" width=\"288\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"60\" y=\"220.5\" text-anchor=\"middle\">3</text><text id=\"d-2-3-l\" class=\"dimmtxt\" x=\"74\" y=\"220.5\" text-anchor=\"start\"></text></g>\n<g id=\"d-2-4\" class=\"comp dimm empty\"><rect class=\"box\" x=\"52\" y=\"225\" width=\"288\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"60\" y=\"233.5\" text-anchor=\"middle\">4</text><text id=\"d-2-4-l\" class=\"dimmtxt\" x=\"74\" y=\"233.5\" text-anchor=\"start\"></text></g>\n<g id=\"cpu2\" class=\"comp\"><rect class=\"box\" x=\"143\" y=\"250\" width=\"165\" height=\"134\" rx=\"14\"/><text class=\"title\" x=\"225.5\" y=\"272\" text-anchor=\"middle\">CPU 2</text><text id=\"cpu2-model\" class=\"sub\" x=\"225.5\" y=\"288\" text-anchor=\"middle\"></text><text id=\"cpu2-t\" class=\"val big\" x=\"225.5\" y=\"326\" text-anchor=\"middle\">\u2014</text><text id=\"cpu2-w\" class=\"ink\" x=\"225.5\" y=\"350\" text-anchor=\"middle\"></text><text id=\"cpu2-core\" class=\"sub\" x=\"225.5\" y=\"368\" text-anchor=\"middle\"></text></g>\n<text class=\"sub sm\" x=\"52\" y=\"458\" text-anchor=\"start\">P2 DIMM 5\u20138</text>\n<text id=\"bank-2-b\" class=\"sub sm\" x=\"340\" y=\"458\" text-anchor=\"end\"></text>\n<g id=\"d-2-5\" class=\"comp dimm empty\"><rect class=\"box\" x=\"52\" y=\"396\" width=\"288\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"60\" y=\"404.5\" text-anchor=\"middle\">5</text><text id=\"d-2-5-l\" class=\"dimmtxt\" x=\"74\" y=\"404.5\" text-anchor=\"start\"></text></g>\n<g id=\"d-2-6\" class=\"comp dimm empty\"><rect class=\"box\" x=\"52\" y=\"409\" width=\"288\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"60\" y=\"417.5\" text-anchor=\"middle\">6</text><text id=\"d-2-6-l\" class=\"dimmtxt\" x=\"74\" y=\"417.5\" text-anchor=\"start\"></text></g>\n<g id=\"d-2-7\" class=\"comp dimm empty\"><rect class=\"box\" x=\"52\" y=\"422\" width=\"288\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"60\" y=\"430.5\" text-anchor=\"middle\">7</text><text id=\"d-2-7-l\" class=\"dimmtxt\" x=\"74\" y=\"430.5\" text-anchor=\"start\"></text></g>\n<g id=\"d-2-8\" class=\"comp dimm empty\"><rect class=\"box\" x=\"52\" y=\"435\" width=\"288\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"60\" y=\"443.5\" text-anchor=\"middle\">8</text><text id=\"d-2-8-l\" class=\"dimmtxt\" x=\"74\" y=\"443.5\" text-anchor=\"start\"></text></g>\n<g id=\"vr2\" class=\"comp\"><rect class=\"box\" x=\"314\" y=\"300\" width=\"64\" height=\"38\" rx=\"8\"/><text class=\"lbl sm\" x=\"346\" y=\"314\" text-anchor=\"middle\">VR P2</text><text id=\"vr2-t\" class=\"val\" x=\"346\" y=\"331\" text-anchor=\"middle\">\u2014</text></g>\n<g id=\"vrm2\" class=\"comp\"><rect class=\"box\" x=\"314\" y=\"344\" width=\"64\" height=\"38\" rx=\"8\"/><text class=\"lbl sm\" x=\"346\" y=\"358\" text-anchor=\"middle\">VR MEM</text><text id=\"vrm2-t\" class=\"val\" x=\"346\" y=\"375\" text-anchor=\"middle\">\u2014</text></g>\n<text class=\"sub sm\" x=\"352\" y=\"226\" text-anchor=\"start\">P1 DIMM 1\u20134</text>\n<text id=\"bank-1-a\" class=\"sub sm\" x=\"622\" y=\"226\" text-anchor=\"end\"></text>\n<g id=\"d-1-1\" class=\"comp dimm empty\"><rect class=\"box\" x=\"352\" y=\"232\" width=\"270\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"360\" y=\"240.5\" text-anchor=\"middle\">1</text><text id=\"d-1-1-l\" class=\"dimmtxt\" x=\"374\" y=\"240.5\" text-anchor=\"start\"></text></g>\n<g id=\"d-1-2\" class=\"comp dimm empty\"><rect class=\"box\" x=\"352\" y=\"245\" width=\"270\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"360\" y=\"253.5\" text-anchor=\"middle\">2</text><text id=\"d-1-2-l\" class=\"dimmtxt\" x=\"374\" y=\"253.5\" text-anchor=\"start\"></text></g>\n<g id=\"d-1-3\" class=\"comp dimm empty\"><rect class=\"box\" x=\"352\" y=\"258\" width=\"270\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"360\" y=\"266.5\" text-anchor=\"middle\">3</text><text id=\"d-1-3-l\" class=\"dimmtxt\" x=\"374\" y=\"266.5\" text-anchor=\"start\"></text></g>\n<g id=\"d-1-4\" class=\"comp dimm empty\"><rect class=\"box\" x=\"352\" y=\"271\" width=\"270\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"360\" y=\"279.5\" text-anchor=\"middle\">4</text><text id=\"d-1-4-l\" class=\"dimmtxt\" x=\"374\" y=\"279.5\" text-anchor=\"start\"></text></g>\n<g id=\"cpu1\" class=\"comp\"><rect class=\"box\" x=\"383\" y=\"290\" width=\"165\" height=\"130\" rx=\"14\"/><text class=\"title\" x=\"465.5\" y=\"312\" text-anchor=\"middle\">CPU 1</text><text id=\"cpu1-model\" class=\"sub\" x=\"465.5\" y=\"328\" text-anchor=\"middle\"></text><text id=\"cpu1-t\" class=\"val big\" x=\"465.5\" y=\"366\" text-anchor=\"middle\">\u2014</text><text id=\"cpu1-w\" class=\"ink\" x=\"465.5\" y=\"390\" text-anchor=\"middle\"></text><text id=\"cpu1-core\" class=\"sub\" x=\"465.5\" y=\"408\" text-anchor=\"middle\"></text></g>\n<text class=\"sub sm\" x=\"352\" y=\"500\" text-anchor=\"start\">P1 DIMM 5\u20138</text>\n<text id=\"bank-1-b\" class=\"sub sm\" x=\"622\" y=\"500\" text-anchor=\"end\"></text>\n<g id=\"d-1-5\" class=\"comp dimm empty\"><rect class=\"box\" x=\"352\" y=\"438\" width=\"270\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"360\" y=\"446.5\" text-anchor=\"middle\">5</text><text id=\"d-1-5-l\" class=\"dimmtxt\" x=\"374\" y=\"446.5\" text-anchor=\"start\"></text></g>\n<g id=\"d-1-6\" class=\"comp dimm empty\"><rect class=\"box\" x=\"352\" y=\"451\" width=\"270\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"360\" y=\"459.5\" text-anchor=\"middle\">6</text><text id=\"d-1-6-l\" class=\"dimmtxt\" x=\"374\" y=\"459.5\" text-anchor=\"start\"></text></g>\n<g id=\"d-1-7\" class=\"comp dimm empty\"><rect class=\"box\" x=\"352\" y=\"464\" width=\"270\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"360\" y=\"472.5\" text-anchor=\"middle\">7</text><text id=\"d-1-7-l\" class=\"dimmtxt\" x=\"374\" y=\"472.5\" text-anchor=\"start\"></text></g>\n<g id=\"d-1-8\" class=\"comp dimm empty\"><rect class=\"box\" x=\"352\" y=\"477\" width=\"270\" height=\"10\" rx=\"2\"/><text class=\"dimmno\" x=\"360\" y=\"485.5\" text-anchor=\"middle\">8</text><text id=\"d-1-8-l\" class=\"dimmtxt\" x=\"374\" y=\"485.5\" text-anchor=\"start\"></text></g>\n<g id=\"vr1\" class=\"comp\"><rect class=\"box\" x=\"556\" y=\"300\" width=\"64\" height=\"38\" rx=\"8\"/><text class=\"lbl sm\" x=\"588\" y=\"314\" text-anchor=\"middle\">VR P1</text><text id=\"vr1-t\" class=\"val\" x=\"588\" y=\"331\" text-anchor=\"middle\">\u2014</text></g>\n<g id=\"vrm1\" class=\"comp\"><rect class=\"box\" x=\"556\" y=\"344\" width=\"64\" height=\"38\" rx=\"8\"/><text class=\"lbl sm\" x=\"588\" y=\"358\" text-anchor=\"middle\">VR MEM</text><text id=\"vrm1-t\" class=\"val\" x=\"588\" y=\"375\" text-anchor=\"middle\">\u2014</text></g>\n<g id=\"s-1\" class=\"comp slot empty\"><rect class=\"box\" x=\"60\" y=\"470\" width=\"200\" height=\"26\" rx=\"5\"/><text class=\"val\" x=\"72\" y=\"488\" text-anchor=\"middle\">1</text><text id=\"s-1-dev\" class=\"ink sm2\" x=\"86\" y=\"487\" text-anchor=\"start\"></text><text id=\"s-1-t\" class=\"val\" x=\"253\" y=\"488\" text-anchor=\"end\"></text><text id=\"s-1-w\" class=\"sub\" x=\"268\" y=\"487\" text-anchor=\"start\"></text></g>\n<g id=\"s-2\" class=\"comp slot empty\"><rect class=\"box\" x=\"60\" y=\"506\" width=\"200\" height=\"26\" rx=\"5\"/><text class=\"val\" x=\"72\" y=\"524\" text-anchor=\"middle\">2</text><text id=\"s-2-dev\" class=\"ink sm2\" x=\"86\" y=\"523\" text-anchor=\"start\"></text><text id=\"s-2-t\" class=\"val\" x=\"253\" y=\"524\" text-anchor=\"end\"></text><text id=\"s-2-w\" class=\"sub\" x=\"268\" y=\"523\" text-anchor=\"start\"></text></g>\n<g id=\"s-3\" class=\"comp slot empty\"><rect class=\"box\" x=\"60\" y=\"542\" width=\"260\" height=\"26\" rx=\"5\"/><text class=\"val\" x=\"72\" y=\"560\" text-anchor=\"middle\">3</text><text id=\"s-3-dev\" class=\"ink sm2\" x=\"86\" y=\"559\" text-anchor=\"start\"></text><text id=\"s-3-t\" class=\"val\" x=\"313\" y=\"560\" text-anchor=\"end\"></text><text id=\"s-3-w\" class=\"sub\" x=\"328\" y=\"559\" text-anchor=\"start\"></text></g>\n<g id=\"s-4\" class=\"comp slot empty\"><rect class=\"box\" x=\"60\" y=\"578\" width=\"200\" height=\"26\" rx=\"5\"/><text class=\"val\" x=\"72\" y=\"596\" text-anchor=\"middle\">4</text><text id=\"s-4-dev\" class=\"ink sm2\" x=\"86\" y=\"595\" text-anchor=\"start\"></text><text id=\"s-4-t\" class=\"val\" x=\"253\" y=\"596\" text-anchor=\"end\"></text><text id=\"s-4-w\" class=\"sub\" x=\"268\" y=\"595\" text-anchor=\"start\"></text></g>\n<g id=\"s-5\" class=\"comp slot empty\"><rect class=\"box\" x=\"60\" y=\"614\" width=\"260\" height=\"26\" rx=\"5\"/><text class=\"val\" x=\"72\" y=\"632\" text-anchor=\"middle\">5</text><text id=\"s-5-dev\" class=\"ink sm2\" x=\"86\" y=\"631\" text-anchor=\"start\"></text><text id=\"s-5-t\" class=\"val\" x=\"313\" y=\"632\" text-anchor=\"end\"></text><text id=\"s-5-w\" class=\"sub\" x=\"328\" y=\"631\" text-anchor=\"start\"></text></g>\n<g id=\"s-6\" class=\"comp slot empty\"><rect class=\"box\" x=\"60\" y=\"650\" width=\"200\" height=\"26\" rx=\"5\"/><text class=\"val\" x=\"72\" y=\"668\" text-anchor=\"middle\">6</text><text id=\"s-6-dev\" class=\"ink sm2\" x=\"86\" y=\"667\" text-anchor=\"start\"></text><text id=\"s-6-t\" class=\"val\" x=\"253\" y=\"668\" text-anchor=\"end\"></text><text id=\"s-6-w\" class=\"sub\" x=\"268\" y=\"667\" text-anchor=\"start\"></text></g>\n<g id=\"vr5\" class=\"comp\"><rect class=\"box\" x=\"410\" y=\"520\" width=\"100\" height=\"48\" rx=\"10\"/><text class=\"lbl\" x=\"460\" y=\"539\" text-anchor=\"middle\">VR 5 V</text><text id=\"vr5-t\" class=\"val mid\" x=\"460\" y=\"561\" text-anchor=\"middle\">\u2014</text></g>\n<g id=\"vr33\" class=\"comp\"><rect class=\"box\" x=\"520\" y=\"520\" width=\"106\" height=\"48\" rx=\"10\"/><text class=\"lbl\" x=\"573\" y=\"539\" text-anchor=\"middle\">VR 3.3 V</text><text id=\"vr33-t\" class=\"val mid\" x=\"573\" y=\"561\" text-anchor=\"middle\">\u2014</text></g>\n<g id=\"chip\" class=\"comp\"><rect class=\"box\" x=\"410\" y=\"578\" width=\"216\" height=\"60\" rx=\"10\"/><text class=\"lbl\" x=\"426\" y=\"600\" text-anchor=\"start\">CHIPSET C610</text><text id=\"chip-t\" class=\"val mid\" x=\"426\" y=\"627\" text-anchor=\"start\">\u2014</text><text id=\"chipz-t\" class=\"sub\" x=\"612\" y=\"627\" text-anchor=\"end\"></text></g>\n<g id=\"fan2\" class=\"comp fan\"><rect class=\"box\" x=\"648\" y=\"172\" width=\"122\" height=\"245\" rx=\"12\"/><circle class=\"ring\" cx=\"709\" cy=\"270\" r=\"40\"/><g transform=\"translate(709 270)\"><g class=\"blades\"><ellipse cx=\"0\" cy=\"-16\" rx=\"8\" ry=\"16\" transform=\"rotate(0)\"/><ellipse cx=\"0\" cy=\"-16\" rx=\"8\" ry=\"16\" transform=\"rotate(90)\"/><ellipse cx=\"0\" cy=\"-16\" rx=\"8\" ry=\"16\" transform=\"rotate(180)\"/><ellipse cx=\"0\" cy=\"-16\" rx=\"8\" ry=\"16\" transform=\"rotate(270)\"/><circle r=\"6\"/></g></g><text class=\"lbl\" x=\"709\" y=\"342\" text-anchor=\"middle\">FAN 2</text><text id=\"fan2-v\" class=\"val\" x=\"709\" y=\"364\" text-anchor=\"middle\">\u2014</text><text class=\"sub sm\" x=\"709\" y=\"382\" text-anchor=\"middle\">bay 2</text></g>\n<g id=\"fan1\" class=\"comp fan\"><rect class=\"box\" x=\"648\" y=\"427\" width=\"122\" height=\"255\" rx=\"12\"/><circle class=\"ring\" cx=\"709\" cy=\"530\" r=\"40\"/><g transform=\"translate(709 530)\"><g class=\"blades\"><ellipse cx=\"0\" cy=\"-16\" rx=\"8\" ry=\"16\" transform=\"rotate(0)\"/><ellipse cx=\"0\" cy=\"-16\" rx=\"8\" ry=\"16\" transform=\"rotate(90)\"/><ellipse cx=\"0\" cy=\"-16\" rx=\"8\" ry=\"16\" transform=\"rotate(180)\"/><ellipse cx=\"0\" cy=\"-16\" rx=\"8\" ry=\"16\" transform=\"rotate(270)\"/><circle r=\"6\"/></g></g><text class=\"lbl\" x=\"709\" y=\"602\" text-anchor=\"middle\">FAN 1</text><text id=\"fan1-v\" class=\"val\" x=\"709\" y=\"624\" text-anchor=\"middle\">\u2014</text><text class=\"sub sm\" x=\"709\" y=\"642\" text-anchor=\"middle\">bay 1</text></g>\n<text class=\"lbl\" x=\"800\" y=\"154\" text-anchor=\"start\">DRIVE CAGE</text>\n<g id=\"disk-0\" class=\"comp disk\"><rect class=\"box\" x=\"796\" y=\"166\" width=\"214\" height=\"44\" rx=\"8\"/><text id=\"disk-0-n\" class=\"ink\" x=\"810\" y=\"184\" text-anchor=\"start\"></text><text id=\"disk-0-d\" class=\"sub sm\" x=\"810\" y=\"201\" text-anchor=\"start\"></text><text id=\"disk-0-t\" class=\"val\" x=\"998\" y=\"185\" text-anchor=\"end\"></text></g>\n<g id=\"disk-1\" class=\"comp disk\"><rect class=\"box\" x=\"796\" y=\"218\" width=\"214\" height=\"44\" rx=\"8\"/><text id=\"disk-1-n\" class=\"ink\" x=\"810\" y=\"236\" text-anchor=\"start\"></text><text id=\"disk-1-d\" class=\"sub sm\" x=\"810\" y=\"253\" text-anchor=\"start\"></text><text id=\"disk-1-t\" class=\"val\" x=\"998\" y=\"237\" text-anchor=\"end\"></text></g>\n<g id=\"disk-2\" class=\"comp disk\"><rect class=\"box\" x=\"796\" y=\"270\" width=\"214\" height=\"44\" rx=\"8\"/><text id=\"disk-2-n\" class=\"ink\" x=\"810\" y=\"288\" text-anchor=\"start\"></text><text id=\"disk-2-d\" class=\"sub sm\" x=\"810\" y=\"305\" text-anchor=\"start\"></text><text id=\"disk-2-t\" class=\"val\" x=\"998\" y=\"289\" text-anchor=\"end\"></text></g>\n<g id=\"disk-3\" class=\"comp disk\"><rect class=\"box\" x=\"796\" y=\"322\" width=\"214\" height=\"44\" rx=\"8\"/><text id=\"disk-3-n\" class=\"ink\" x=\"810\" y=\"340\" text-anchor=\"start\"></text><text id=\"disk-3-d\" class=\"sub sm\" x=\"810\" y=\"357\" text-anchor=\"start\"></text><text id=\"disk-3-t\" class=\"val\" x=\"998\" y=\"341\" text-anchor=\"end\"></text></g>\n<g id=\"fan3\" class=\"comp fan\"><rect class=\"box\" x=\"785\" y=\"568\" width=\"237\" height=\"116\" rx=\"12\"/><circle class=\"ring\" cx=\"840\" cy=\"626\" r=\"40\"/><g transform=\"translate(840 626)\"><g class=\"blades\"><ellipse cx=\"0\" cy=\"-16\" rx=\"8\" ry=\"16\" transform=\"rotate(0)\"/><ellipse cx=\"0\" cy=\"-16\" rx=\"8\" ry=\"16\" transform=\"rotate(90)\"/><ellipse cx=\"0\" cy=\"-16\" rx=\"8\" ry=\"16\" transform=\"rotate(180)\"/><ellipse cx=\"0\" cy=\"-16\" rx=\"8\" ry=\"16\" transform=\"rotate(270)\"/><circle r=\"6\"/></g></g><text class=\"lbl\" x=\"898\" y=\"610\" text-anchor=\"start\">FAN 3</text><text id=\"fan3-v\" class=\"val mid\" x=\"898\" y=\"634\" text-anchor=\"start\">\u2014</text><text class=\"sub sm\" x=\"898\" y=\"655\" text-anchor=\"start\">position assumed</text></g>\n</svg>",
+    "renderOnMount": true,
+    "panelupdateOnMount": true,
+    "onRender": "\n// Runs on every refresh. Values come from the queries below, keyed by their legend (\"t:02-CPU 1\", \"fan:Fan 1\", ...).\nconst R = htmlNode, $ = (id) => R.getElementById(id);\nconst svg = R.querySelector('svg');\nsvg.classList.toggle('light', !theme.isDark);\nconst V = {}, L = {};\nfor (const fr of data.series) for (const f of fr.fields) {\n  if (f.type !== 'number') continue;\n  const k = (f.config && (f.config.displayNameFromDS || f.config.displayName)) || fr.name;\n  const vs = f.values, n = vs.length;\n  if (!k || !n) continue;\n  V[k] = vs.get ? vs.get(n - 1) : vs[n - 1];\n  L[k] = f.labels || {};\n}\nconst P = (typeof customProperties === 'object' && customProperties) || {};\nconst LIM = { cpu: [60, 75, 85], part: [50, 65, 80], inlet: [27, 32, 35], disk: [45, 50, 55] };\nconst COL = ['#22c55e', '#eab308', '#f97316', '#ef4444'];\nconst ok = (v) => v !== undefined && v !== null && !isNaN(v);\nconst lvl = (v, kind) => ok(v) ? LIM[kind].filter((x) => v >= x).length : -1;\nconst deg = (v) => ok(v) ? Math.round(v) + '\u00b0C' : '\u2014';\nconst txt = (id, s) => { const e = $(id); if (e) e.textContent = s; };\nconst color = (id, c, crit) => { const e = $(id); if (e) { e.style.setProperty('--c', c); e.classList.toggle('crit', !!crit); } };\nconst paint = (id, v, kind) => { const l = lvl(v, kind); color(id, l < 0 ? '#64748b' : COL[l], l === 3); return l; };\nconst T = (suffix) => { const k = Object.keys(V).find((k) => k.startsWith('t:') && k.endsWith(suffix)); return k ? V[k] : undefined; };\nconst mx = (...a) => { const b = a.filter(ok); return b.length ? Math.max(...b) : undefined; };\n\n// CPUs, voltage regulators, DIMM banks\nconst tdp = P.tdp_w || 105;\nfor (const s of [1, 2]) {\n  const tc = T('CPU ' + s), w = V['w:' + s], wd = V['wd:' + s];\n  paint('cpu' + s, tc, 'cpu'); txt('cpu' + s + '-t', deg(tc));\n  txt('cpu' + s + '-w', ok(w) ? Math.round(w) + ' W of ' + tdp : '');\n  txt('cpu' + s + '-core', ok(V['core:' + (s - 1)]) ? 'hottest core ' + deg(V['core:' + (s - 1)]) : '');\n  txt('cpu' + s + '-model', (L['cpu:' + s] || {}).model || '');\n  const vr = T('VR P' + s), vrm = mx(...Object.keys(V).filter((k) => k.startsWith('t:') && k.endsWith('VR P' + s + ' Mem')).map((k) => V[k]));\n  paint('vr' + s, vr, 'part'); txt('vr' + s + '-t', deg(vr));\n  paint('vrm' + s, vrm, 'part'); txt('vrm' + s + '-t', deg(vrm));\n  for (const [bank, name] of [['a', 'DIMM 1-4'], ['b', 'DIMM 5-8']]) {\n    const bt = T('P' + s + ' ' + name);\n    txt('bank-' + s + '-' + bank, ok(bt) ? deg(bt) : '');\n  }\n}\nlet gb = 0, fitted = 0, speed = '';\nfor (const k of Object.keys(V).filter((k) => k.startsWith('dimm:'))) {\n  const m = /PROC (\\d+) DIMM (\\d+)/.exec(k); if (!m) continue;\n  const id = 'd-' + m[1] + '-' + m[2], size = V[k], lab = L[k] || {}, e = $(id);\n  if (!e) continue;\n  e.classList.toggle('empty', !(size > 0));\n  if (size > 0) {\n    gb += size; fitted++; speed = lab.configured || speed;\n    const bt = T('P' + m[1] + ' DIMM ' + (m[2] <= 4 ? '1-4' : '5-8'));\n    paint(id, ok(bt) ? bt : 30, 'part');\n    txt(id + '-l', size + ' GB');\n    let tip = e.querySelector('title'); if (!tip) { tip = document.createElementNS('http://www.w3.org/2000/svg', 'title'); e.prepend(tip); }\n    tip.textContent = k.slice(5) + ': ' + size + ' GB, rated ' + (lab.speed || '?') + ', running ' + (lab.configured || '?') + ', part ' + (lab.part || '?');\n  } else { color(id, '#64748b'); txt(id + '-l', ''); }\n}\ncolor('mem', '#38bdf8');\ntxt('mem-gb', gb ? gb + ' GB' : '\u2014');\ntxt('mem-sub', fitted + ' of 16 slots' + (speed ? ' \u00b7 running ' + speed : ''));\n\n// Board sensors\nconst chip = T('Chipset'); paint('chip', chip, 'part'); txt('chip-t', deg(chip));\ntxt('chipz-t', ok(T('Chipset Zone')) ? 'zone ' + deg(T('Chipset Zone')) : '');\nfor (const [id, s] of [['vr5', 'VR 5V'], ['vr33', 'VR 3.3V']]) { const v = T(s); paint(id, v, 'part'); txt(id + '-t', deg(v)); }\nconst inlet = T('Inlet Ambient'), il = paint('inlet', inlet, 'inlet');\ntxt('inlet-t', deg(inlet));\ntxt('inlet-st', ['cool', 'warm', 'hot room', 'too hot'][il] || '');\ntxt('front-t', 'FRONT \u00b7 air intake ' + deg(inlet));\nconst lom = T('LOM Zone'); paint('lom', lom, 'part'); txt('lom-t', deg(lom));\ntxt('nic-t', ok(V.nic) ? 'NIC chip ' + deg(V.nic) : '');\nconst psuIn = V['st:PS 1 Presence'] === 2;\ncolor('psu', psuIn ? '#22c55e' : '#ef4444', !psuIn);\ntxt('psu-w', P.psu || '550 W'); txt('psu-st', psuIn ? 'present \u00b7 not hot-plug' : 'NOT DETECTED');\n\n// Fans: spin speed and airflow follow the duty cycle\nlet duties = [];\nfor (const n of [1, 2, 3]) {\n  const d = V['fan:Fan ' + n], present = V['st:Fan ' + n + ' Presence'] === 2, e = $('fan' + n);\n  if (!e) continue;\n  e.classList.toggle('absent', !present);\n  if (!present) { color('fan' + n, '#ef4444'); txt('fan' + n + '-v', 'NOT FITTED'); continue; }\n  duties.push(d || 0);\n  color('fan' + n, d >= 80 ? '#f97316' : '#22c55e');\n  const b = e.querySelector('.blades'); if (b) b.style.animationDuration = (3.2 - 2.9 * Math.min(d || 0, 100) / 100).toFixed(2) + 's';\n  txt('fan' + n + '-v', ok(d) ? Math.round(d) + ' %' : '\u2014');\n}\nconst avg = duties.length ? duties.reduce((a, b) => a + b, 0) / duties.length : 0;\nR.querySelectorAll('.air').forEach((p) => { p.style.animationDuration = (2.6 - 2.2 * avg / 100).toFixed(2) + 's'; });\n\n// PCIe slots (CPU 2 owns buses 0x80 and up)\nfor (let n = 1; n <= 6; n++) {\n  const k = 'pcie:' + n, used = V[k] === 1, lab = L[k] || {}, zt = T('PCI ' + n + ' Zone');\n  const e = $('s-' + n); if (!e) continue;\n  e.classList.toggle('empty', !used);\n  const cpu = lab.bus ? (parseInt(lab.bus.split(':')[1], 16) >= 0x80 ? 2 : 1) : '?';\n  txt('s-' + n + '-dev', used ? (lab.device || 'card fitted') : 'empty');\n  txt('s-' + n + '-w', (lab.width || '') + ' \u00b7 CPU ' + cpu);\n  paint('s-' + n, zt, 'part'); txt('s-' + n + '-t', deg(zt));\n}\n\n// Drives\nconst disks = Object.keys(V).filter((k) => k.startsWith('disk:')).sort();\nfor (let i = 0; i < 4; i++) {\n  const e = $('disk-' + i); if (!e) continue;\n  const k = disks[i]; e.style.display = k ? '' : 'none';\n  if (!k) continue;\n  const dev = k.slice(5);\n  paint('disk-' + i, V[k], 'disk');\n  txt('disk-' + i + '-n', dev.replace('/dev/', ''));\n  txt('disk-' + i + '-d', (P.disks || {})[dev] || '');\n  txt('disk-' + i + '-t', deg(V[k]));\n}\n\n// Power\nconst pk = [V['w:1'], V['w:2']].filter(ok), dr = [V['wd:1'], V['wd:2']].filter(ok);\nconst sum = (a) => a.reduce((x, y) => x + y, 0);\ncolor('pwr', '#a78bfa');\ntxt('pwr-tot', pk.length ? Math.round(sum(pk) + sum(dr)) + ' W' : 'no data');\ntxt('pwr-sub', pk.length ? 'CPUs ' + Math.round(sum(pk)) + ' W \u00b7 RAM ' + Math.round(sum(dr)) + ' W' : 'hwx-collector not running?');\n",
+    "onInit": "",
+    "dynamicData": false,
+    "dynamicHtmlGraphics": false,
+    "dynamicFieldDisplayValues": false,
+    "dynamicProps": false,
+    "calcsMutation": "standard",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "codeData": "{\n  \"psu\": \"550 W\",\n  \"tdp_w\": 105,\n  \"disks\": {\n    \"/dev/sda\": \"1 TB HDD \\u00b7 Proxmox system + guests\",\n    \"/dev/sdb\": \"1 TB HDD \\u00b7 /slave/tools\",\n    \"/dev/sdc\": \"500 GB SSD \\u00b7 old Ubuntu, unused\",\n    \"/dev/sdd\": \"USB stick\"\n  }\n}"
+   },
+   "id": 8,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 16,
+    "h": 22
+   }
+  },
+  {
+   "type": "grafana-polystat-panel",
+   "title": "Every temperature sensor",
+   "description": "Board sensors (iLO) and disks. Green under 50 \u00b0C, orange from 50, red from 70.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "label_replace(node_ipmi_temperature_celsius{job=\"node\"}, \"name\", \"$1\", \"sensor\", \"[0-9]+-(.*)\")",
+     "legendFormat": "{{name}}",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "label_replace(smartmon_temperature_celsius_raw_value{job=\"node\"}, \"name\", \"disk $1\", \"disk\", \"/dev/(.*)\")",
+     "legendFormat": "{{name}}",
+     "instant": false,
+     "range": true,
+     "refId": "B"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "celsius",
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "autoSizeColumns": true,
+    "autoSizeRows": true,
+    "autoSizePolygons": true,
+    "globalAutoScaleFonts": true,
+    "globalShape": "hexagon_pointed_top",
+    "globalDisplayMode": "all",
+    "globalOperator": "last",
+    "globalUnitFormat": "celsius",
+    "globalDecimals": 0,
+    "globalGradientsEnabled": true,
+    "globalPolygonBorderSize": 2,
+    "globalPolygonBorderColor": "transparent",
+    "globalTextFontFamily": "Inter",
+    "tooltipFontFamily": "Inter",
+    "globalThresholdsConfig": [
+     {
+      "color": "#22c55e",
+      "state": 0,
+      "value": 0
+     },
+     {
+      "color": "#f97316",
+      "state": 1,
+      "value": 50
+     },
+     {
+      "color": "#ef4444",
+      "state": 2,
+      "value": 70
+     }
+    ],
+    "sortByField": "name",
+    "sortByDirection": 1,
+    "ellipseEnabled": true,
+    "ellipseCharacters": 14
+   },
+   "id": 9,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 5,
+    "w": 8,
+    "h": 12
+   }
+  },
+  {
+   "type": "volkovlabs-echarts-panel",
+   "title": "CPU power vs TDP",
+   "description": "Package power per CPU against its 105 W TDP (E5-2660 v3), and RAM power for both sockets.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "rate(node_hwx_rapl_joules_total{job=\"node\",domain=\"package\"}[1m])",
+     "legendFormat": "{{socket}}",
+     "instant": true,
+     "range": false,
+     "refId": "A"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "rate(node_hwx_rapl_joules_total{job=\"node\",domain=\"dram\"}[1m])",
+     "legendFormat": "d{{socket}}",
+     "instant": true,
+     "range": false,
+     "refId": "B"
+    }
+   ],
+   "options": {
+    "renderer": "svg",
+    "map": "none",
+    "editorMode": "code",
+    "getOption": "const last = (name) => {\n  for (const s of context.panel.data.series) {\n    const f = s.fields.find((x) => x.type === 'number'); if (!f) continue;\n    if ((f.config.displayNameFromDS || s.name) === name) { const v = f.values; return v.get ? v.get(v.length - 1) : v[v.length - 1]; }\n  }\n  return null;\n};\nconst dark = context.grafana.theme.isDark, muted = dark ? '#8a9ab3' : '#52627a', ink = dark ? '#e2e8f0' : '#0f172a';\nconst items = [['CPU 1', last('1'), 105], ['CPU 2', last('2'), 105], ['RAM (both)', (last('d1') || 0) + (last('d2') || 0), 40]];\nreturn {\n  series: items.map(([name, v, max], i) => ({\n    type: 'gauge', center: [(17 + i * 33) + '%', '52%'], radius: Math.min(context.panel.chart.getWidth() / 7.5, context.panel.chart.getHeight() / 2.6),\n    startAngle: 215, endAngle: -35, min: 0, max,\n    progress: { show: true, width: 14, roundCap: true,\n      itemStyle: { color: (v || 0) / max < 0.6 ? '#22c55e' : (v || 0) / max < 0.85 ? '#eab308' : '#ef4444',\n                   shadowBlur: 10, shadowColor: 'rgba(34,197,94,0.35)' } },\n    axisLine: { roundCap: true, lineStyle: { width: 14, color: [[1, dark ? '#1e293b' : '#e2e8f0']] } },\n    axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, pointer: { show: false }, anchor: { show: false },\n    title: { offsetCenter: [0, '78%'], color: muted, fontSize: 13 },\n    detail: { valueAnimation: true, offsetCenter: [0, '8%'], fontSize: 26, fontWeight: 700, color: ink,\n              formatter: (x) => Math.round(x) + ' W' },\n    data: [{ value: v == null ? 0 : +v.toFixed(1), name }],\n  })),\n};",
+    "editor": {
+     "format": "auto"
+    },
+    "themeEditor": {
+     "name": "default",
+     "config": "{}"
+    }
+   },
+   "id": 10,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 17,
+    "w": 8,
+    "h": 10
+   }
+  },
+  {
+   "id": 11,
+   "type": "row",
+   "title": "Detail",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 27,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "type": "volkovlabs-echarts-panel",
+   "title": "CPU core temperatures",
+   "description": "Each physical core, from the CPU's own sensors. Throttling starts around 90 \u00b0C.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "node_hwmon_temp_celsius{job=\"node\",chip=~\"platform_coretemp_.*\",sensor!=\"temp1\"}",
+     "legendFormat": "{{chip}}|{{sensor}}",
+     "instant": true,
+     "range": false,
+     "refId": "A"
+    }
+   ],
+   "options": {
+    "renderer": "svg",
+    "map": "none",
+    "editorMode": "code",
+    "getOption": "const dark = context.grafana.theme.isDark, muted = dark ? '#8a9ab3' : '#52627a';\nconst rows = [[], []];\nfor (const s of context.panel.data.series) {\n  const f = s.fields.find((x) => x.type === 'number'); if (!f) continue;\n  const [chip, sensor] = (f.config.displayNameFromDS || s.name || '').split('|');\n  const v = f.values, val = v.get ? v.get(v.length - 1) : v[v.length - 1];\n  rows[chip.endsWith('_0') ? 0 : 1].push([parseInt(sensor.replace('temp', ''), 10), val]);\n}\nconst cells = [];\nrows.forEach((r, y) => r.sort((a, b) => a[0] - b[0]).forEach(([, val], x) => cells.push([x, y, Math.round(val)])));\nconst width = Math.max(1, ...rows.map((r) => r.length));\nreturn {\n  tooltip: { formatter: (p) => 'CPU ' + (p.value[1] + 1) + ', core ' + p.value[0] + ': ' + p.value[2] + ' \u00b0C' },\n  grid: { left: 56, right: 16, top: 8, bottom: 52 },\n  xAxis: { type: 'category', data: [...Array(width).keys()].map((i) => 'core ' + i), axisLabel: { color: muted },\n           axisLine: { show: false }, axisTick: { show: false } },\n  yAxis: { type: 'category', inverse: true, data: ['CPU 1', 'CPU 2'], axisLabel: { color: muted, fontWeight: 600 },\n           axisLine: { show: false }, axisTick: { show: false } },\n  visualMap: { min: 25, max: 90, orient: 'horizontal', left: 'center', bottom: 0, itemHeight: 220, itemWidth: 10,\n               text: ['90 \u00b0C', '25 \u00b0C'], textStyle: { color: muted },\n               inRange: { color: ['#0ea5e9', '#22c55e', '#eab308', '#f97316', '#ef4444'] } },\n  series: [{ type: 'heatmap', data: cells, label: { show: true, formatter: (p) => p.value[2] + '\u00b0', color: '#0b1220', fontWeight: 700 },\n             itemStyle: { borderRadius: 8, borderColor: 'rgba(0,0,0,0)', borderWidth: 4 } }],\n};",
+    "editor": {
+     "format": "auto"
+    },
+    "themeEditor": {
+     "name": "default",
+     "config": "{}"
+    }
+   },
+   "id": 12,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 28,
+    "w": 12,
+    "h": 8
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Power (CPU packages + RAM)",
+   "description": "",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "rate(node_hwx_rapl_joules_total{job=\"node\"}[$__rate_interval])",
+     "legendFormat": "CPU {{socket}} {{domain}}",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "watt",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 35,
+      "gradientMode": "opacity",
+      "showPoints": "never",
+      "spanNulls": true,
+      "stacking": {
+       "mode": "normal"
+      }
+     },
+     "min": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 13,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 28,
+    "w": 12,
+    "h": 8
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Board temperatures",
+   "description": "",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "node_ipmi_temperature_celsius{job=\"node\"}",
+     "legendFormat": "{{sensor}}",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "celsius",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "gradientMode": "opacity",
+      "showPoints": "never",
+      "spanNulls": true,
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ],
+     "sortBy": "Last *",
+     "sortDesc": true,
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 14,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 36,
+    "w": 14,
+    "h": 9
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Fans",
+   "description": "Duty cycle set by iLO. Fan 2 is not fitted.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "node_ipmi_percent{job=\"node\",sensor=~\"Fan [0-9]+\"}",
+     "legendFormat": "{{sensor}}",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 20,
+      "gradientMode": "opacity",
+      "showPoints": "never",
+      "spanNulls": true,
+      "stacking": {
+       "mode": "none"
+      }
+     },
+     "min": 0,
+     "max": 100
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 15,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 36,
+    "w": 10,
+    "h": 9
+   }
+  }
+ ],
+ "templating": {
+  "list": []
+ },
+ "annotations": {
+  "list": []
+ },
+ "links": [
+  {
+   "title": "Home server overview",
+   "type": "link",
+   "url": "/d/home-overview",
+   "icon": "dashboard"
+  }
+ ]
+}

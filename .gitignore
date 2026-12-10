@@ -1,0 +1,9 @@
+# secrets and local state: never commit
+CREDENTIALS*
+*.secret
+*.env
+.gstack/
+**/.gstack/
+setup-*.log
+__pycache__/
+*.pyc

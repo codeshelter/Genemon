@@ -1,0 +1,64 @@
+# Prometheus in LXC 207. Everything it scrapes is read-only.
+global:
+  scrape_interval: 10s
+  evaluation_interval: 30s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['127.0.0.1:9090']
+
+  # Proxmox host hardware: CPU, RAM, disks, network, temperatures, SMART, IPMI fans, pve services
+  - job_name: node
+    static_configs:
+      - targets: ['192.168.18.200:9100']
+        labels: {instance: home}
+
+  # Guests (VMs and containers), storage and node status through the Proxmox API
+  - job_name: pve
+    scrape_interval: 20s
+    scrape_timeout: 15s
+    metrics_path: /pve
+    params:
+      module: [default]
+      cluster: ['1']
+      node: ['1']
+      target: ['192.168.18.200']
+    static_configs:
+      - targets: ['127.0.0.1:9221']
+        labels: {instance: home}
+
+  # Is each service answering? (HTTP)
+  - job_name: services_http
+    scrape_interval: 30s
+    metrics_path: /probe
+    params:
+      module: [http_any]
+    static_configs:
+      - {targets: ['https://192.168.18.200:8006'], labels: {service: 'Proxmox web UI', scope: lan}}
+      - {targets: ['http://192.168.18.204:8787/health'], labels: {service: 'Paseo relay', scope: lan}}
+      - {targets: ['https://paseo-relay.codeshelter.stream/health'], labels: {service: 'Paseo relay (public)', scope: public}}
+      - {targets: ['https://ha.codeshelter.stream'], labels: {service: 'Home Assistant (public)', scope: public}}
+      - {targets: ['https://mail.codeshelter.stream'], labels: {service: 'Webmail (public)', scope: public}}
+      - {targets: ['https://grafana.codeshelter.stream/api/health'], labels: {service: 'Grafana (public)', scope: public}}
+    relabel_configs:
+      - {source_labels: [__address__], target_label: __param_target}
+      - {source_labels: [__param_target], target_label: instance}
+      - {target_label: __address__, replacement: '127.0.0.1:9115'}
+
+  # Is each service answering? (TCP port)
+  - job_name: services_tcp
+    scrape_interval: 30s
+    metrics_path: /probe
+    params:
+      module: [tcp]
+    static_configs:
+      - {targets: ['192.168.18.132:25'], labels: {service: 'Mail SMTP', scope: lan}}
+      - {targets: ['192.168.18.132:587'], labels: {service: 'Mail submission', scope: lan}}
+      - {targets: ['192.168.18.132:993'], labels: {service: 'Mail IMAPS', scope: lan}}
+      - {targets: ['192.168.18.201:22'], labels: {service: 'SSH dev-ade', scope: lan}}
+      - {targets: ['192.168.18.200:22'], labels: {service: 'SSH Proxmox host', scope: lan}}
+    relabel_configs:
+      - {source_labels: [__address__], target_label: __param_target}
+      - {source_labels: [__param_target], target_label: instance}
+      - {target_label: __address__, replacement: '127.0.0.1:9115'}
