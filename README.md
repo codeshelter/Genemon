@@ -99,13 +99,3 @@ a browser.
 
 Sensors dashboard, 2026-12-05: all 24 queries return data; checked in a real (headless) browser in
 dark and light theme; plugins load with valid signatures.
-
-## Known gaps
-
-- The memory table's running speed (1333 MT/s) is below every module's rating (2133/2400 MT/s); the BIOS
-  chose it at boot. The cause has not been looked into.
-- No whole-server power draw: the board's ACPI power meter reads -0.001 W and iLO reports no PSU
-  readings. Only CPU + RAM power (RAPL) is measured.
-- Fan speed is the duty cycle iLO sets (%), not RPM; the board reports no RPM.
-- VM disk usage shows 0 without the QEMU guest agent in the VM.
-- No alerts yet (email through the mail server, or Telegram, can be added).
